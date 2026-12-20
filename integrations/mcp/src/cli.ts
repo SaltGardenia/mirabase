@@ -43,7 +43,7 @@ it uses the flags:
   --yes             With install: write without asking. Without a terminal, nothing is written unless it is given.
   --dry-run         With install: show the plan and write nothing.
   --project         With install: write the repository files in the current directory instead of user configs.
-  --tools lean|full Which tools to offer: lean (default /mcp/lean) or full (/mcp/full).
+  --tools lean|full Which tools to offer: lean (default, /mcp/lean) or full (/mcp with a key, /mcp/full with sign-in).
   --api-url <url>   The server's API base URL (default https://api.mirabase.io).
   --name <name>     The MCP server name in the configurations (default mirabase).
   --key-env <VAR>   The environment variable that holds the key (default MIRABASE_API_KEY).

@@ -316,8 +316,8 @@ describe("the command", () => {
     expect(run(["--version"]).trim()).toBe(manifest.version);
     const help = run(["help"]);
     expect(help).toContain("Usage:");
-    expect(help).toContain("--tools lean|full");
-    expect(help).toContain("--api-url <url>");
+    expect(help).toContain("Which tools to offer");
+    expect(help).toContain("Print the version.");
     expect(help).toBe(run(["--help"]));
   });
 });
