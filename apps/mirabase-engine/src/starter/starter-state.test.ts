@@ -72,6 +72,8 @@ test("shellQuote keeps spaces, dollars and quotes literal in a POSIX shell", () 
   expect(shellQuote("plain")).toBe("'plain'")
   expect(shellQuote("two words $HOME")).toBe("'two words $HOME'")
   expect(shellQuote("a'b $HOME")).toBe("'a'\\''b $HOME'")
+  expect(shellQuote("it's Bob's")).toBe("'it'\\''s Bob'\\''s'")
+  expect(shellQuote("")).toBe("''")
 })
 
 test("credentials round-trip and are private", async () => {
