@@ -547,7 +547,8 @@ async function main(args: readonly string[]): Promise<number> {
   return report.failed.length > 0 || report.stopped !== undefined ? 1 : 0;
 }
 
-const asJson = process.argv.includes("--json");
+// pull refuses --json, so its refusal is plain text even when the flag is on the command line.
+const asJson = process.argv.includes("--json") && process.argv[2] !== "pull";
 main(process.argv.slice(2)).then(
   (code) => {
     process.exitCode = code;
