@@ -317,6 +317,9 @@ describe("the command", () => {
     const help = run(["help"]);
     expect(help).toContain("Usage:");
     expect(help).toContain("Which tools to offer");
+    expect(help).toContain("The MCP URL to use");
+    expect(help).toContain("--yes, -y");
+    expect(help).toContain("The earlier form of write-configs <dir>.");
     expect(help).toContain("Print the version.");
     expect(help).toBe(run(["--help"]));
   });

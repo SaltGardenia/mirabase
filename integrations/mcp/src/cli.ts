@@ -40,13 +40,15 @@ it uses the flags:
   --write-key       With --auth key: write the key itself into the configuration files (plain text).
   --hosts a,b       Applications to connect (--host <name> repeats). Default: the ones found on this computer.
   --keep-existing   Keep an entry of the same name that is already there instead of replacing it.
-  --yes             With install: write without asking. Without a terminal, nothing is written unless it is given.
+  --yes, -y         With install: write without asking. Without a terminal, nothing is written unless it is given.
   --dry-run         With install: show the plan and write nothing.
   --project         With install: write the repository files in the current directory instead of user configs.
   --tools lean|full Which tools to offer: lean (default, /mcp/lean) or full (/mcp with a key, /mcp/full with sign-in).
   --api-url <url>   The server's API base URL (default https://api.mirabase.io).
+  --url <url>       The MCP URL to use instead of the one built from --api-url and --tools.
   --name <name>     The MCP server name in the configurations (default mirabase).
   --key-env <VAR>   The environment variable that holds the key (default MIRABASE_API_KEY).
+  --write-configs <dir>  The earlier form of write-configs <dir>.
   --version         Print the version.
 Without --auth, the entries name the key's variable and nothing is sent over the network.
 
