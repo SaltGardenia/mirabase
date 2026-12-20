@@ -26,6 +26,9 @@ Template for each release. Keep the headings in this order and leave out the emp
 ### Added
 
 - `@mirabase/migrate`: the `mirabase-migrate` command accepts `langmem` as another name for `langgraph`.
+- MCP: `mirabase-mcp --version` prints the package version, `mirabase-mcp help` prints the usage, and the usage describes every flag.
+- CLI: `mirabase completion bash|zsh|fish` completes the agent host after `mirabase connect` (`claude-code`, `codex`, `cursor`, ...), from the same list `connect` accepts.
+- The starter's `node dist/starter/main.js help` (also `-h` and `--help`) lists its four commands, `serve`, `env`, `demo` and `redistill`, and exits 0; before, it was refused as an unknown command with exit code 2.
 - Go SDK: `VerifyWebhookSignature` and `ParseWebhook` check the `Mirabase-Signature` header (HMAC-SHA256, a five-minute tolerance, key rotation, an empty secret fails closed), so a Go service no longer writes the check itself.
 
 ### Changed
@@ -39,6 +42,13 @@ Template for each release. Keep the headings in this order and leave out the emp
 
 ### Fixed
 
+- Python SDK: `files.write()` and `files.edit()` with `wait_seconds` now preserve `RequestOptions.on_response`,
+  `FileStat` treats non-numeric `Content-Length` headers as `None` instead of raising `ValueError`, `occurred_at`
+  rejects datetimes whose `utcoffset()` is `None`, and multipart uploads validate `part_size` and part numbers and
+  use refreshed `required_headers` after HTTP 403.
+- Go SDK: `Files.Upload` now rejects negative sizes, nil readers, truncated sources, and out-of-range upload part
+  numbers instead of panicking on slice allocation, and sends the refreshed `required_headers` when re-signing an
+  expired part URL after HTTP 403.
 - TypeScript SDK: a per-request `headers` option can no longer replace `Authorization`; the base URL refuses
   `[::ffff:0.0.0.0]` and a bare trailing `?` or `#`.
 - Python SDK: per-request `headers` can no longer replace or duplicate `Authorization` (header names are matched
@@ -52,6 +62,8 @@ Template for each release. Keep the headings in this order and leave out the emp
   `time.Duration` saturate to the largest duration instead of wrapping negative.
 - CLI: `mirabase pull` interrupted with Ctrl-C no longer crashes with `concurrent map writes`; files it had not reached
   are counted as failed and keep their manifest entries.
+- TypeScript and Python SDKs: the answer stream delivers a final event whose stream ends in a lone `\r` line ending
+  (`...\r\r`), instead of failing with "The answer stream ended before its final event."
 - TypeScript SDK: `Paginator.toArray(limit)` with a zero or negative limit returns `[]` without fetching a page, instead of treating a negative limit as an unlimited list.
 - TypeScript and Python SDKs: malformed `Retry-After` values such as `.5`, `5.`, `+5`, `-1`, `1.5.2` or `1,5`, and non-ASCII digits in Python, are ignored instead of being treated as a retry delay.
 - `models-check-cli.js` now prints usage for `--help` or `-h` and rejects unknown arguments before making any
@@ -66,6 +78,7 @@ Template for each release. Keep the headings in this order and leave out the emp
 - CLI: an error from a response that carries no request id, such as a proxy's plain-text error page, no longer ends
   in an empty `(request )`. The CLI trims white space around `MIRABASE_API_KEY` and `MIRABASE_API_URL`, as the Go SDK
   does, so a key or address pasted with a trailing line break works, `drain` included.
+- CLI: `mirabase branch` now reports an unknown subcommand before checking required Space configuration, instead of misleadingly reporting that `--space` is required.
 
 ### Security
 
