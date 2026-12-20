@@ -310,4 +310,14 @@ describe("the command", () => {
     expect(run(["install"])).toContain("No supported agent host was found");
     expect(() => run(["install", "--nope"])).toThrow();
   });
+
+  test("--version prints the package version and help prints the same usage", () => {
+    const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    expect(run(["--version"]).trim()).toBe(manifest.version);
+    const help = run(["help"]);
+    expect(help).toContain("Usage:");
+    expect(help).toContain("--tools lean|full");
+    expect(help).toContain("--api-url <url>");
+    expect(help).toBe(run(["--help"]));
+  });
 });
