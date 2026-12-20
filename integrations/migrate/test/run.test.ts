@@ -693,6 +693,8 @@ describe("the command", () => {
       [["pull", "-h"], "MEM0_API_KEY"],
       [["undo", "--help"], "--apply"],
       [["undo", "-h"], "--json"],
+      [["undo", "--help", "--yes"], "--apply"],
+      [["pull", "--help", "--apply"], "MEM0_API_KEY"],
       [["help", "pull"], "MEM0_API_KEY"],
       [["help", "undo"], "--api-url"],
     ] as const;
@@ -726,7 +728,6 @@ describe("the command", () => {
       [["undo", "--state", "missing.json", "--yes"], "use --apply"],
       [["undo", "--state", "missing.json", "--space", "spc_x"], "--space does not apply to undo."],
       [["pull", "mem0", "--apply"], "--apply does not apply to pull."],
-      [["pull", "mem0", "--out", "out.jsonl", "--json"], "--json does not apply to pull."],
       [["pull", "mem0", "--space", "spc_x"], "--space does not apply to pull."],
     ];
     for (const [args, message] of cases) {
@@ -735,13 +736,21 @@ describe("the command", () => {
       expect(result.stdout).toBe("");
       expect(result.stderr).toContain(message);
     }
+    // A --json error stays JSON, as the README promises for every command.
+    const json = await run(["pull", "mem0", "--out", "out.jsonl", "--json"], offline());
+    expect(json.status).toBe(2);
+    expect(json.stderr).toBe("");
+    expect(JSON.parse(json.stdout).error.message).toContain("--json does not apply to pull.");
+    const sourced = await run(["pull", "mem0", "--out", "out.jsonl", "--source-url", "http://127.0.0.1:9"], offline());
+    expect(sourced.status).toBe(2);
+    expect(sourced.stderr).toContain("Set MEM0_API_KEY");
     expect(requests).toEqual([]);
     expect(readdirSync(dir)).toEqual(before);
   });
 
   test.each(["--state", "--space", "--space-prefix", "--api-url"])("%s rejects blank values and help flags before writing", async (flag) => {
     const before = readdirSync(dir);
-    for (const value of ["", " \t ", "-h", "--help"]) {
+    for (const value of ["", " \t ", "-h", "--help", "--version"]) {
       const result = await run(["mem0", "mem0-array.json", "--apply", flag, value], env());
       expect(result.status).toBe(2);
       expect(result.stderr).toContain(`${flag} needs a value`);

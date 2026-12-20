@@ -376,7 +376,8 @@ function plan(source: Source, inputs: readonly Input[], options: Parameters<type
 }
 
 async function main(args: readonly string[]): Promise<number> {
-  if (args.includes("--version")) {
+  // A --version right after a value flag is that flag's missing value, not a request for the version.
+  if (args.some((arg, index) => arg === "--version" && !VALUE_FLAGS.has(args[index - 1] ?? ""))) {
     console.log(version());
     return 0;
   }
@@ -547,8 +548,7 @@ async function main(args: readonly string[]): Promise<number> {
   return report.failed.length > 0 || report.stopped !== undefined ? 1 : 0;
 }
 
-// pull refuses --json, so its refusal is plain text even when the flag is on the command line.
-const asJson = process.argv.includes("--json") && process.argv[2] !== "pull";
+const asJson = process.argv.includes("--json");
 main(process.argv.slice(2)).then(
   (code) => {
     process.exitCode = code;
