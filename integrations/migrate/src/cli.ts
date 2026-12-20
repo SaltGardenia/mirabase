@@ -34,6 +34,8 @@ import {
 import { DestinationMismatchError, defaultStateFile, isStateFile, normaliseApi, StateLog } from "./state.js";
 
 const SOURCES: readonly Source[] = ["mem0", "zep", "graphiti", "letta", "hindsight", "chatgpt", "claude", "langgraph", "memos", "supermemory", "cognee", "generic"];
+/** Names readers answer to besides their source name. */
+const SOURCE_ALIASES: Readonly<Record<string, Source>> = { langmem: "langgraph" };
 const DEFAULT_API = "https://api.mirabase.io";
 /** Mirabase Cloud's free plan: write requests a minute and writes a month. */
 const FREE_WRITES_PER_MINUTE = 60;
@@ -385,7 +387,8 @@ async function main(args: readonly string[]): Promise<number> {
     return 0;
   }
   const first = positional[0];
-  const named = first !== undefined && SOURCES.includes(first as Source);
+  const alias = first === undefined ? undefined : SOURCE_ALIASES[first];
+  const named = first !== undefined && (SOURCES.includes(first as Source) || alias !== undefined);
   const paths = named ? positional.slice(1) : positional;
   if (paths.length === 0) throw new UsageError(named ? "Name at least one export file." : `Name the export to import. ${USAGE.split("\n", 1)[0] ?? ""}`);
   if (!named && first !== undefined && !existsSync(first) && !/[*?/\\.]/u.test(first)) {
@@ -400,7 +403,7 @@ async function main(args: readonly string[]): Promise<number> {
   if (inputs.length === 0) throw new UsageError("Name the export to import: the paths name only import logs.");
   let source: Source;
   let detected: string | undefined;
-  if (named) source = first as Source;
+  if (named) source = alias ?? (first as Source);
   else {
     const found = detectAll(inputs);
     if ("problem" in found) {
