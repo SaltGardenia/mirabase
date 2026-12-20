@@ -10,7 +10,7 @@ import (
 )
 
 // command is a top-level command as the completion scripts offer it: its name, the line they show for it, and what
-// its arguments complete to (subcommands, or directories for the commands that take one).
+// its arguments complete to (subcommands, the host names connect takes, or directories for the commands that take one).
 type command struct {
 	name, about string
 	sub         []string
@@ -39,7 +39,8 @@ var commands = []command{
 const completionUsage = "usage: mirabase completion bash|zsh|fish"
 
 // cmdCompletion writes the completion script of one shell. The scripts are static: they complete the commands, their
-// subcommands and directory arguments, so they never run mirabase while a line is being completed. That is also why
+// subcommands or host names and directory arguments, so they never run mirabase while a line is being completed.
+// That is also why
 // Homebrew installs them as files (.goreleaser.yaml) instead of running the binary, which is not notarized yet and
 // would still be quarantined at that point of the install.
 func cmdCompletion(args []string, out io.Writer) (int, error) {
