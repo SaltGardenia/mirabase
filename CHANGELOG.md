@@ -44,6 +44,8 @@ Template for each release. Keep the headings in this order and leave out the emp
 
 - TypeScript SDK: multipart uploads now validate `part_size` and `part_number` bounds before slicing or looping and
   send the refreshed `required_headers` when re-signing an expired part URL after HTTP 403.
+- Python SDK: the generated low-level methods now type `format: date-time` parameters as `str | datetime | None`, so
+  `mypy src/mirabase` no longer reports `expected "str | None"` at the hand-written wrappers (#291).
 - Python SDK: `as_of`, `reference_time`, `since` and `until` accept an aware `datetime` in their type hints, as they
   already did at run time, so type checkers no longer reject the documented use.
 - Python SDK: `files.write()` and `files.edit()` with `wait_seconds` now preserve `RequestOptions.on_response`,
