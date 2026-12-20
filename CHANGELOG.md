@@ -25,6 +25,7 @@ Template for each release. Keep the headings in this order and leave out the emp
 
 ### Added
 
+- `@mirabase/migrate`: `langmem` is accepted as a source name, the same as `langgraph`.
 - Go SDK: `VerifyWebhookSignature` and `ParseWebhook` check the `Mirabase-Signature` header (HMAC-SHA256, a five-minute tolerance, key rotation, an empty secret fails closed), so a Go service no longer writes the check itself.
 
 ### Changed

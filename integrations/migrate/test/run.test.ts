@@ -828,6 +828,10 @@ describe("the command", () => {
     expect(result.stdout).toContain("Read 3 records from 1 input (LangGraph):");
     expect(result.stdout).toContain("2 memories");
     expect(result.stdout).toContain("1 file");
+    expect((await run(["--help"], offline())).stdout).toContain("langgraph (or langmem)");
+    const inherited = await run(["constructor", "mem0-array.json"], offline());
+    expect(inherited.status).toBe(2);
+    expect(inherited.stderr).toContain("Unknown source: constructor");
   });
 
   const write = (name: string, body: string) => writeFileSync(join(dir, name), body);

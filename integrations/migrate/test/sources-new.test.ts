@@ -529,6 +529,8 @@ describe("LangGraph and LangMem", () => {
       ["memory", "ama", "memories.ama/m-1"],
       ["file", "ama", "profiles.ama/profile"],
     ]);
+    expect(plan.items[1]).toMatchObject({ text: "Ama reviews changes on Fridays" });
+    expect(plan.items[2]).toMatchObject({ path: "/imports/langgraph/profiles/ama/profile.md" });
     expect(reconciled(plan)).toBe(true);
   });
 });
