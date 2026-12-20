@@ -623,7 +623,7 @@ describe("the command", () => {
 
   beforeEach(async () => {
     dir = mkdtempSync(join(tmpdir(), "mirabase-migrate-cli-"));
-    for (const name of ["mem0-list.json", "mem0-array.json"]) copyFileSync(new URL(`./fixtures/${name}`, import.meta.url), join(dir, name));
+    for (const name of ["mem0-list.json", "mem0-array.json", "langgraph-search.json"]) copyFileSync(new URL(`./fixtures/${name}`, import.meta.url), join(dir, name));
     requests = [];
     let serial = 0;
     const texts = new Map<string, string>();
@@ -711,6 +711,26 @@ describe("the command", () => {
     const undo = await run(["undo"], offline());
     expect(undo.status).toBe(2);
     expect(undo.stderr).toContain("Name the state file of the import to undo");
+  });
+
+  test("commands refuse flags they do not read", async () => {
+    const before = readdirSync(dir);
+    const cases: [string[], string][] = [
+      [["mem0", "mem0-array.json", "--space-prefix", "mem0:"], "--space-prefix applies with --space-per-user only."],
+      [["mem0", "mem0-array.json", "--out", "out.jsonl"], "pull mem0"],
+      [["mem0", "mem0-array.json", "--source-url", "http://127.0.0.1:4010"], "pull mem0"],
+      [["undo", "--state", "missing.json", "--yes"], "use --apply"],
+      [["undo", "--state", "missing.json", "--space", "spc_x"], "--space does not apply to undo."],
+      [["pull", "mem0", "--apply"], "--apply does not apply to pull."],
+      [["pull", "mem0", "--space", "spc_x"], "--space does not apply to pull."],
+    ];
+    for (const [args, message] of cases) {
+      const result = await run(args, offline());
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain(message);
+    }
+    expect(requests).toEqual([]);
+    expect(readdirSync(dir)).toEqual(before);
   });
 
   test.each(["--state", "--space", "--space-prefix", "--api-url"])("%s rejects blank values and help flags before writing", async (flag) => {
@@ -820,6 +840,14 @@ describe("the command", () => {
     expect(unknown.status).toBe(2);
     expect(unknown.stderr).toContain("the format was not recognised");
     expect(unknown.stderr).toContain("generic");
+  });
+
+  test("langmem is an alias of langgraph", async () => {
+    const result = await run(["langmem", "langgraph-search.json"], offline());
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("Read 3 records from 1 input (LangGraph):");
+    expect(result.stdout).toContain("2 memories");
+    expect(result.stdout).toContain("1 file");
   });
 
   const write = (name: string, body: string) => writeFileSync(join(dir, name), body);

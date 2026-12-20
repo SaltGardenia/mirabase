@@ -34,6 +34,8 @@ import {
 import { DestinationMismatchError, defaultStateFile, isStateFile, normaliseApi, StateLog } from "./state.js";
 
 const SOURCES: readonly Source[] = ["mem0", "zep", "graphiti", "letta", "hindsight", "chatgpt", "claude", "langgraph", "memos", "supermemory", "cognee", "generic"];
+/** Names readers answer to besides their source name. */
+const SOURCE_ALIASES: Readonly<Record<string, Source>> = { langmem: "langgraph" };
 const DEFAULT_API = "https://api.mirabase.io";
 /** Mirabase Cloud's free plan: write requests a minute and writes a month. */
 const FREE_WRITES_PER_MINUTE = 60;
@@ -111,6 +113,20 @@ function parse(args: readonly string[]) {
     else positional.push(arg);
   }
   return { positional, values, switches };
+}
+
+/** Refuse every known flag the command does not read, instead of accepting and silently ignoring it. */
+function refuseUnusedFlags(parsed: ReturnType<typeof parse>, command: string, allowedValues: readonly string[], allowedSwitches: readonly string[]): void {
+  const values = new Set(allowedValues);
+  const switches = new Set(allowedSwitches);
+  for (const flag of parsed.values.keys()) {
+    if (!values.has(flag)) throw new UsageError(`${flag} does not apply to ${command}.`);
+  }
+  for (const flag of parsed.switches) {
+    if (switches.has(flag)) continue;
+    if (flag === "--yes" && command === "undo") throw new UsageError("--yes does not apply to undo; use --apply.");
+    throw new UsageError(`${flag} does not apply to ${command}.`);
+  }
 }
 
 function version(): string {
@@ -283,11 +299,13 @@ function apiOf(values: Map<string, string>): string {
 }
 
 async function pullCommand(args: readonly string[]): Promise<number> {
-  const { positional, values, switches } = parse(args);
+  const parsed = parse(args);
+  const { positional, values, switches } = parsed;
   if (switches.has("--help") || switches.has("-h")) {
     console.log(PULL_HELP);
     return 0;
   }
+  refuseUnusedFlags(parsed, "pull", ["--out", "--source-url"], ["--help", "-h"]);
   if (positional[0] !== "mem0" || positional.length !== 1) throw new UsageError(`Usage: ${PULL_USAGE}`);
   const out = values.get("--out");
   if (out === undefined) throw new UsageError("Name the file to save to: --out <file.jsonl>.");
@@ -298,11 +316,13 @@ async function pullCommand(args: readonly string[]): Promise<number> {
 }
 
 async function undoCommand(args: readonly string[]): Promise<number> {
-  const { positional, values, switches } = parse(args);
+  const parsed = parse(args);
+  const { positional, values, switches } = parsed;
   if (switches.has("--help") || switches.has("-h")) {
     console.log(UNDO_HELP);
     return 0;
   }
+  refuseUnusedFlags(parsed, "undo", ["--state", "--api-url"], ["--apply", "--json", "--help", "-h"]);
   if (positional.length > 0) throw new UsageError(`Usage: ${UNDO_USAGE}`);
   const file = values.get("--state");
   if (file === undefined) throw new UsageError("Name the state file of the import to undo: --state <file>.");
@@ -384,8 +404,11 @@ async function main(args: readonly string[]): Promise<number> {
     console.log(USAGE);
     return 0;
   }
+  if (values.has("--out") || values.has("--source-url")) throw new UsageError("--out and --source-url apply to `pull mem0`, not an import.");
+  if (values.has("--space-prefix") && !switches.has("--space-per-user")) throw new UsageError("--space-prefix applies with --space-per-user only.");
   const first = positional[0];
-  const named = first !== undefined && SOURCES.includes(first as Source);
+  const alias = first === undefined ? undefined : SOURCE_ALIASES[first];
+  const named = first !== undefined && (SOURCES.includes(first as Source) || alias !== undefined);
   const paths = named ? positional.slice(1) : positional;
   if (paths.length === 0) throw new UsageError(named ? "Name at least one export file." : `Name the export to import. ${USAGE.split("\n", 1)[0] ?? ""}`);
   if (!named && first !== undefined && !existsSync(first) && !/[*?/\\.]/u.test(first)) {
@@ -400,7 +423,7 @@ async function main(args: readonly string[]): Promise<number> {
   if (inputs.length === 0) throw new UsageError("Name the export to import: the paths name only import logs.");
   let source: Source;
   let detected: string | undefined;
-  if (named) source = first as Source;
+  if (named) source = alias ?? (first as Source);
   else {
     const found = detectAll(inputs);
     if ("problem" in found) {
