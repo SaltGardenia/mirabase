@@ -677,8 +677,12 @@ describe("the command", () => {
     expect(usage.status).toBe(0);
     expect(usage.stdout).toContain("Usage:");
     expect(usage.stdout).toContain("mirabase-migrate undo --state <file>");
-    const version = await run(["--version"], offline());
-    expect(version.stdout.trim()).toBe(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
+    const expected = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version as string;
+    for (const args of [["--version"], ["undo", "--state", "f", "--version"], ["pull", "--version"]]) {
+      const version = await run(args, offline());
+      expect(version.status).toBe(0);
+      expect(version.stdout.trim()).toBe(expected);
+    }
   });
 
   test("pull and undo answer --help and help without reading a key or state", async () => {

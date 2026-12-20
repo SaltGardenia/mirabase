@@ -376,6 +376,10 @@ function plan(source: Source, inputs: readonly Input[], options: Parameters<type
 }
 
 async function main(args: readonly string[]): Promise<number> {
+  if (args.includes("--version")) {
+    console.log(version());
+    return 0;
+  }
   if (args[0] === "pull") return pullCommand(args.slice(1));
   if (args[0] === "undo") return undoCommand(args.slice(1));
   if (args[0] === "help") {
@@ -394,10 +398,6 @@ async function main(args: readonly string[]): Promise<number> {
     throw new UsageError("Usage: mirabase-migrate help [pull|undo]");
   }
   const { positional, values, switches } = parse(args);
-  if (switches.has("--version")) {
-    console.log(version());
-    return 0;
-  }
   if (switches.has("--help") || switches.has("-h") || args.length === 0) {
     console.log(USAGE);
     return 0;
