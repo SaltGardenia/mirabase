@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/mirabase/mirabase/clients/mirabase-cli/internal/connect"
 )
 
 // command is a top-level command as the completion scripts offer it: its name, the line they show for it, and what
@@ -21,7 +23,7 @@ var commands = []command{
 	{name: "ls", about: "list a directory of main"},
 	{name: "cat", about: "write a file of main to standard output"},
 	{name: "pull", about: "download main into a directory", dirs: true},
-	{name: "connect", about: "add the MCP endpoint to an agent host"},
+	{name: "connect", about: "add the MCP endpoint to an agent host", sub: connect.Hosts},
 	{name: "web", about: "start the console in the browser"},
 	{name: "mount", about: "mount a Space with FUSE", dirs: true},
 	{name: "sync", about: "pull, watch and push a directory, without FUSE", dirs: true},
